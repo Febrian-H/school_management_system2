@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% set page_role = "Login" %}
+
+{% block title %}Sign In | School Management System{% endblock %}
+
+{% block body %}
+<main class="login-wrapper">
+    <section class="login-card">
+        <h1 class="login-title">School Management System</h1>
+
+        <form id="login-form">
+            <div class="form-group">
+                <label for="login-email">Email Address</label>
+                <input type="email" id="login-email" name="email" placeholder="user@school.edu" required>
+            </div>
+            <div class="form-group">
+                <label for="login-password">Password</label>
+                <input type="password" id="login-password" name="password" placeholder="Enter password" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;">Sign In</button>
+        </form>
+
+        <div class="demo-divider">Quick Demo Login (Password: password123)</div>
+        <div class="demo-grid">
+            <button type="button" class="btn btn-secondary demo-login-btn" data-demo-role="Admin">Demo Admin</button>
+            <button type="button" class="btn btn-secondary demo-login-btn" data-demo-role="Teacher">Demo Teacher</button>
+            <button type="button" class="btn btn-secondary demo-login-btn" data-demo-role="Student">Demo Student</button>
+            <button type="button" class="btn btn-secondary demo-login-btn" data-demo-role="Guardian">Demo Guardian</button>
+        </div>
+    </section>
+</main>
+{% endblock %}

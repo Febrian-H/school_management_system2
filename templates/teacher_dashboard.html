@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+{% set page_role = "Teacher" %}
+{% set role_number = user.role_number %}
+
+{% block title %}Teacher Portal | School Management System{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+    <aside class="sidebar">
+        <div>
+            <div class="sidebar-brand">
+                <h2>School Management</h2>
+                <p>Teacher Portal</p>
+            </div>
+            <nav class="sidebar-nav" aria-label="Teacher Navigation">
+                <button type="button" class="nav-btn active" data-target="tab-teacher-load">My Classes &amp; Load</button>
+                <button type="button" class="nav-btn" data-target="tab-teacher-timetable">Weekly Timetable</button>
+                <button type="button" class="nav-btn" data-target="tab-teacher-attendance">Attendance Sheet</button>
+                <button type="button" class="nav-btn" data-target="tab-teacher-gradebook">Assessments &amp; Grades</button>
+            </nav>
+        </div>
+        <div class="sidebar-footer">
+            <div class="user-pill">
+                <div class="user-pill-name">{{ user.full_name }}</div>
+                <div class="user-pill-meta">{{ user.role }} &bull; {{ user.role_number }}</div>
+            </div>
+            <button type="button" id="logout-btn" class="btn btn-logout">Sign Out</button>
+        </div>
+    </aside>
+
+    <div class="main-area">
+        <header class="top-header">
+            <div>
+                <h1>Teacher Classroom &amp; Gradebook Portal</h1>
+            </div>
+            <label class="year-toggle-pill" title="Show only classes and subject sections in the active academic year">
+                <input type="checkbox" id="teacher-active-year-only" checked>
+                <span>Active Year Only</span>
+            </label>
+        </header>
+
+        <main class="main-content">
+            <!-- TAB 1: HOMEROOM & TEACHING LOAD -->
+            <section id="tab-teacher-load" class="tab-panel active">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">My Homeroom Classes</h2>
+                    </div>
+                    <div id="teacher-homeroom-container"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">My Assigned Subject Sections</h2>
+                    </div>
+                    <div id="teacher-teachings-container"></div>
+                </div>
+            </section>
+
+            <!-- TAB 2: ATTENDANCE TRACKING -->
+            <section id="tab-teacher-attendance" class="tab-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Daily Attendance Sheet</h2>
+                        <div class="inline-controls">
+                            <label for="att-class-select">Class:</label>
+                            <select id="att-class-select" style="width: auto;"></select>
+                            <label for="att-date-input">Date:</label>
+                            <input type="date" id="att-date-input" style="width: auto;">
+                            <button type="button" id="att-load-btn" class="btn btn-secondary">Load Sheet</button>
+                        </div>
+                    </div>
+
+                    <div class="attendance-dates-bar">
+                        <div class="inline-controls">
+                            <span class="muted-text">Selected Date Status:</span>
+                            <span id="teacher-att-date-status"></span>
+                        </div>
+                        <div class="inline-controls">
+                            <span class="muted-text">Dates with Logged Attendance:</span>
+                            <div id="teacher-att-logged-dates" class="date-pills-bar"></div>
+                        </div>
+                    </div>
+
+                    <form id="attendance-bulk-form">
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Student Number</th>
+                                        <th>Student Name</th>
+                                        <th>Attendance Status</th>
+                                        <th>Overall Attendance %</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="teacher-attendance-body"></tbody>
+                            </table>
+                        </div>
+                        <div style="margin-top: 14px;">
+                            <button type="submit" class="btn btn-success">Save Attendance Sheet</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- TAB 3: WEIGHTED ASSESSMENTS & GRADEBOOK -->
+            <section id="tab-teacher-gradebook" class="tab-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Select Subject Section &amp; Semester</h2>
+                        <div class="inline-controls">
+                            <label for="gb-teaching-select">Subject Section:</label>
+                            <select id="gb-teaching-select" style="width: auto;"></select>
+                            <label for="gb-semester-select">Semester:</label>
+                            <select id="gb-semester-select" style="width: auto;">
+                                <option value="S1">Semester 1 (S1)</option>
+                                <option value="S2">Semester 2 (S2)</option>
+                            </select>
+                            <button type="button" id="gb-load-btn" class="btn btn-secondary">Load Gradebook</button>
+                        </div>
+                    </div>
+
+                    <div class="weight-banner">
+                        <span>Total Weight Configured: <strong id="gb-total-weight">0.00%</strong> / 100.00% (Remaining: <strong id="gb-remaining-weight">100.00%</strong>)</span>
+                        <span id="gb-finalized-badge"></span>
+                        <div class="inline-controls">
+                            <span id="gb-finalize-hint" class="muted-text"></span>
+                            <button type="button" id="finalize-semester-btn" class="btn btn-success btn-sm">Finalize All Semester Grades</button>
+                        </div>
+                    </div>
+
+                    <form id="create-assessment-form" style="margin-bottom: 18px;">
+                        <input type="hidden" id="assess-edit-id">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="assess-title">Assessment Title</label>
+                                <input type="text" id="assess-title" maxlength="50" placeholder="Chapter 4 Test" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="assess-type">Type</label>
+                                <select id="assess-type" required>
+                                    <option value="Quiz">Quiz</option>
+                                    <option value="Assignment">Assignment</option>
+                                    <option value="Lab">Lab</option>
+                                    <option value="Project">Project</option>
+                                    <option value="Exam">Exam</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="assess-weight">Weight (%)</label>
+                                <input type="number" id="assess-weight" step="0.01" min="0.01" max="100" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="assess-max-score">Max Score</label>
+                                <input type="number" id="assess-max-score" step="0.01" min="1" value="100" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="assess-due-date">Due Date</label>
+                                <input type="date" id="assess-due-date">
+                            </div>
+                            <div class="form-group">
+                                <div class="inline-controls">
+                                    <button type="submit" id="assess-submit-btn" class="btn btn-primary">Add Assessment</button>
+                                    <button type="button" id="assess-cancel-edit-btn" class="btn btn-secondary btn-sm" style="display: none;">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+                    <h3 style="font-size: 14px; color: #1e3a5f; margin-bottom: 8px;">Configured Assessments</h3>
+                    <div class="table-wrapper" style="margin-bottom: 20px;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Type</th>
+                                    <th>Weight (%)</th>
+                                    <th>Max Score</th>
+                                    <th>Due Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="assessments-list-body"></tbody>
+                        </table>
+                    </div>
+
+                    <h3 style="font-size: 14px; color: #1e3a5f; margin-bottom: 8px;">Student Scores &amp; Weighted Semester Totals</h3>
+                    <div class="card" style="background-color: #f8fafc; margin-bottom: 14px;">
+                        <form id="enter-grade-form">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="grade-student-select">Student (Alphabetical)</label>
+                                    <select id="grade-student-select" required></select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="grade-assessment-select">Assessment</label>
+                                    <select id="grade-assessment-select" required></select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="grade-score-input">Score</label>
+                                    <input type="number" id="grade-score-input" step="0.01" min="0" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="grade-feedback-input">Feedback</label>
+                                    <input type="text" id="grade-feedback-input" maxlength="1024" placeholder="Optional teacher comment">
+                                </div>
+                                <div class="form-group">
+                                    <button type="submit" class="btn btn-primary">Save Student Grade</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Student Number</th>
+                                    <th>Student Name</th>
+                                    <th>Assessment Scores &amp; Submissions</th>
+                                    <th>Weighted Score (%)</th>
+                                    <th>Semester Status</th>
+                                    <th>Report Card</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gradebook-students-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: WEEKLY TIMETABLE -->
+            <section id="tab-teacher-timetable" class="tab-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">My Weekly Teaching Schedule</h2>
+                        <div class="inline-controls">
+                            <label for="teacher-tt-semester">Semester:</label>
+                            <select id="teacher-tt-semester" style="width: auto;">
+                                <option value="S1">Semester 1 (S1)</option>
+                                <option value="S2">Semester 2 (S2)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="teacher-timetable-grid" class="timetable-grid"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+{% endblock %}

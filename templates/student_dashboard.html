@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% set page_role = "Student" %}
+{% set role_number = user.role_number %}
+
+{% block title %}Student Portal | School Management System{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+    <aside class="sidebar">
+        <div>
+            <div class="sidebar-brand">
+                <h2>School Management</h2>
+                <p>Student Portal</p>
+            </div>
+            <nav class="sidebar-nav" aria-label="Student Navigation">
+                <button type="button" class="nav-btn active" data-target="tab-student-overview">Profile &amp; Subjects</button>
+                <button type="button" class="nav-btn" data-target="tab-student-timetable">Weekly Timetable</button>
+                <button type="button" class="nav-btn" data-target="tab-student-attendance">My Attendance</button>
+                <button type="button" class="nav-btn" data-target="tab-student-grades">Coursework &amp; Grades</button>
+            </nav>
+        </div>
+        <div class="sidebar-footer">
+            <div class="user-pill">
+                <div class="user-pill-name">{{ user.full_name }}</div>
+                <div class="user-pill-meta">{{ user.role }} &bull; {{ user.role_number }}</div>
+            </div>
+            <button type="button" id="logout-btn" class="btn btn-logout">Sign Out</button>
+        </div>
+    </aside>
+
+    <div class="main-area">
+        <header class="top-header">
+            <div>
+                <h1>Student Academic Portal</h1>
+            </div>
+            <div class="inline-controls">
+                <a href="{{ url_for('report_card_page', student_number=user.role_number, semester='S1') }}" class="btn btn-primary">Report Card (S1)</a>
+                <a href="{{ url_for('report_card_page', student_number=user.role_number, semester='S2') }}" class="btn btn-secondary">Report Card (S2)</a>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- TAB 1: PROFILE, CLASS & SUBJECTS -->
+            <section id="tab-student-overview" class="tab-panel active">
+                <div class="summary-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Active Class</div>
+                        <div class="stat-value" id="stu-stat-class">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Academic Year</div>
+                        <div class="stat-value" id="stu-stat-year">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Homeroom Teacher</div>
+                        <div class="stat-value" id="stu-stat-homeroom" style="font-size: 18px;">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Attendance Rate</div>
+                        <div class="stat-value" id="stu-stat-attendance">100%</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">My Enrolled Subjects</h2>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Subject ID</th>
+                                    <th>Subject Name</th>
+                                    <th>Type</th>
+                                    <th>Teacher</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-subjects-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: ATTENDANCE -->
+            <section id="tab-student-attendance" class="tab-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Personal Attendance Log</h2>
+                        <span id="stu-attendance-summary-text" class="muted-text"></span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-attendance-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: COURSEWORK SUBMISSIONS & GRADES -->
+            <section id="tab-student-grades" class="tab-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Submit Coursework Link or Note</h2>
+                    </div>
+                    <form id="student-submission-form">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="sub-assessment-select">Assessment</label>
+                                <select id="sub-assessment-select" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="sub-file-path">Submission URL or Note</label>
+                                <input type="text" id="sub-file-path" maxlength="255" placeholder="https://files.school.edu/submissions/work.pdf" required>
+                            </div>
+                            <div class="form-group">
+                                <button type="submit" class="btn btn-primary">Submit Coursework</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Semester Grades Summary</h2>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Semester</th>
+                                    <th>Subject</th>
+                                    <th>Final Score</th>
+                                    <th>Letter Grade</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-semester-grades-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Assessments, Submissions &amp; Feedback</h2>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Sem</th>
+                                    <th>Subject</th>
+                                    <th>Assessment</th>
+                                    <th>Weight</th>
+                                    <th>Due</th>
+                                    <th>Submission</th>
+                                    <th>Score</th>
+                                    <th>Teacher Feedback</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-assessments-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: WEEKLY TIMETABLE -->
+            <section id="tab-student-timetable" class="tab-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">My Weekly Class Timetable</h2>
+                        <div class="inline-controls">
+                            <label for="student-tt-semester">Semester:</label>
+                            <select id="student-tt-semester" style="width: auto;">
+                                <option value="S1">Semester 1 (S1)</option>
+                                <option value="S2">Semester 2 (S2)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="student-timetable-grid" class="timetable-grid"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+{% endblock %}

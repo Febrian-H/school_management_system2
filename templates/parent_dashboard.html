@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% set page_role = "Guardian" %}
+{% set role_number = user.role_number %}
+
+{% block title %}Parent Portal | School Management System{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+    <aside class="sidebar">
+        <div>
+            <div class="sidebar-brand">
+                <h2>School Management</h2>
+                <p>Guardian / Parent Portal</p>
+            </div>
+            <nav class="sidebar-nav" aria-label="Parent Navigation">
+                <button type="button" class="nav-btn active" data-target="tab-parent-overview">Child Overview &amp; Attendance</button>
+                <button type="button" class="nav-btn" data-target="tab-parent-timetable">Weekly Timetable</button>
+                <button type="button" class="nav-btn" data-target="tab-parent-grades">Grades &amp; Report Card</button>
+                <button type="button" class="nav-btn" data-target="tab-parent-tuition">Tuition &amp; Payments</button>
+            </nav>
+        </div>
+        <div class="sidebar-footer">
+            <div class="user-pill">
+                <div class="user-pill-name">{{ user.full_name }}</div>
+                <div class="user-pill-meta">{{ user.role }} &bull; {{ user.role_number }}</div>
+            </div>
+            <button type="button" id="logout-btn" class="btn btn-logout">Sign Out</button>
+        </div>
+    </aside>
+
+    <div class="main-area">
+        <header class="top-header">
+            <div>
+                <h1>Parent &amp; Guardian Portal</h1>
+            </div>
+            <div class="inline-controls">
+                <div id="parent-child-pills" class="child-switcher-bar"></div>
+                <select id="parent-child-select" style="width: auto;"></select>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- TAB 1: CHILD OVERVIEW & ATTENDANCE -->
+            <section id="tab-parent-overview" class="tab-panel active">
+                <div class="summary-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Selected Child</div>
+                        <div class="stat-value" id="par-stat-name" style="font-size: 18px;">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Class &amp; Grade</div>
+                        <div class="stat-value" id="par-stat-class" style="font-size: 18px;">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Homeroom Teacher</div>
+                        <div class="stat-value" id="par-stat-homeroom" style="font-size: 18px;">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Attendance Rate</div>
+                        <div class="stat-value" id="par-stat-attendance">100%</div>
+                    </div>
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Enrolled Subjects</h2>
+                        </div>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Subject</th>
+                                        <th>Type</th>
+                                        <th>Teacher</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="parent-subjects-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Attendance History</h2>
+                        </div>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="parent-attendance-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: GRADES & REPORT CARD -->
+            <section id="tab-parent-grades" class="tab-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Semester Grades &amp; Printable Report Card</h2>
+                        <div class="inline-controls">
+                            <a id="parent-report-s1-link" href="#" class="btn btn-primary btn-sm">View Report Card (S1)</a>
+                            <a id="parent-report-s2-link" href="#" class="btn btn-secondary btn-sm">View Report Card (S2)</a>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Semester</th>
+                                    <th>Subject</th>
+                                    <th>Final Score</th>
+                                    <th>Letter Grade</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="parent-semester-grades-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Assessment Scores &amp; Teacher Feedback</h2>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Sem</th>
+                                    <th>Subject</th>
+                                    <th>Assessment</th>
+                                    <th>Weight</th>
+                                    <th>Score</th>
+                                    <th>Teacher Feedback</th>
+                                </tr>
+                            </thead>
+                            <tbody id="parent-assessments-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: TUITION & PAYMENTS -->
+            <section id="tab-parent-tuition" class="tab-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Tuition Invoices &amp; Balances</h2>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Billing Period</th>
+                                    <th>Class</th>
+                                    <th>Amount Due</th>
+                                    <th>Total Paid</th>
+                                    <th>Remaining Balance</th>
+                                    <th>Due Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="parent-tuition-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Itemized Payment History</h2>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date Paid</th>
+                                    <th>Billing Period</th>
+                                    <th>Paid By</th>
+                                    <th>Method</th>
+                                    <th>Amount Paid</th>
+                                </tr>
+                            </thead>
+                            <tbody id="parent-payments-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: WEEKLY TIMETABLE -->
+            <section id="tab-parent-timetable" class="tab-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Child's Weekly Class Timetable</h2>
+                        <div class="inline-controls">
+                            <label for="parent-tt-semester">Semester:</label>
+                            <select id="parent-tt-semester" style="width: auto;">
+                                <option value="S1">Semester 1 (S1)</option>
+                                <option value="S2">Semester 2 (S2)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="parent-timetable-grid" class="timetable-grid"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+{% endblock %}

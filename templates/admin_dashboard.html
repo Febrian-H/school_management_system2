@@ -1,0 +1,1201 @@
+{% extends "base.html" %}
+{% set page_role = "Admin" %}
+{% set role_number = user.role_number %}
+
+{% block title %}Admin Portal | School Management System{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+    <aside class="sidebar">
+        <div>
+            <div class="sidebar-brand">
+                <h2>School Management</h2>
+                <p>Administrator Portal</p>
+            </div>
+            <nav class="sidebar-nav" aria-label="Admin Navigation">
+                <button type="button" class="nav-btn active" data-target="tab-overview">Overview</button>
+                <button type="button" class="nav-btn" data-target="tab-academic">Academic Structure</button>
+                <button type="button" class="nav-btn" data-target="tab-users">Users &amp; Guardians</button>
+                <button type="button" class="nav-btn" data-target="tab-enrollments">Classes &amp; Subjects</button>
+                <button type="button" class="nav-btn" data-target="tab-timetable">Timetable</button>
+                <button type="button" class="nav-btn" data-target="tab-promotion">Year-End Promotion</button>
+                <button type="button" class="nav-btn" data-target="tab-tuition">Tuition &amp; Payments</button>
+                <button type="button" class="nav-btn" data-target="tab-oversight">Grades &amp; Attendance</button>
+            </nav>
+        </div>
+        <div class="sidebar-footer">
+            <div class="user-pill">
+                <div class="user-pill-name">{{ user.full_name }}</div>
+                <div class="user-pill-meta">{{ user.role }} &bull; {{ user.role_number }}</div>
+            </div>
+            <button type="button" id="logout-btn" class="btn btn-logout">Sign Out</button>
+        </div>
+    </aside>
+
+    <div class="main-area">
+        <header class="top-header">
+            <div>
+                <h1>Administrator Setup &amp; Operations Hub</h1>
+            </div>
+            <label class="year-toggle-pill" title="Filter classes, placements, teachings, tuition, attendance, and grades to the active academic year">
+                <input type="checkbox" id="admin-active-year-only" checked>
+                <span>Active Year Only</span>
+            </label>
+        </header>
+
+        <main class="main-content">
+            <!-- TAB 1: OVERVIEW -->
+            <section id="tab-overview" class="tab-panel active">
+                <div class="summary-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Active Year</div>
+                        <div class="stat-value" id="admin-stat-year">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Placed Students</div>
+                        <div class="stat-value" id="admin-stat-placed">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Unplaced Students</div>
+                        <div class="stat-value" id="admin-stat-unplaced">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Active Teachers</div>
+                        <div class="stat-value" id="admin-stat-teachers">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Classes</div>
+                        <div class="stat-value" id="admin-stat-classes">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Open Invoices</div>
+                        <div class="stat-value" id="admin-stat-invoices">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Attendance Rate</div>
+                        <div class="stat-value" id="admin-stat-attendance">100%</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Class Placements &amp; Attendance Overview</h2>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Academic Year</th>
+                                    <th>Class</th>
+                                    <th>Grade</th>
+                                    <th>Homeroom Teacher</th>
+                                    <th>Active Placed</th>
+                                    <th>Other Placements</th>
+                                    <th>Present</th>
+                                    <th>Late</th>
+                                    <th>Excused</th>
+                                    <th>Absent</th>
+                                    <th>Attendance %</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-attendance-summary-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Placement Status &amp; Unplaced Active Students</h2>
+                        <div id="admin-placement-status-badges" class="inline-controls"></div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Student ID</th>
+                                    <th>Student Name</th>
+                                    <th>Email</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-unplaced-students-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: ACADEMIC STRUCTURE -->
+            <section id="tab-academic" class="tab-panel">
+                <div class="two-col-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Create Academic Year</h2>
+                        </div>
+                        <form id="academic-year-form">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="ay-id">Year ID</label>
+                                    <input type="text" id="ay-id" placeholder="AY2028-2029" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="ay-name">Year Name</label>
+                                    <input type="text" id="ay-name" placeholder="2028/2029" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="ay-start">Date Start</label>
+                                    <input type="date" id="ay-start" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="ay-end">Date End</label>
+                                    <input type="date" id="ay-end" required>
+                                </div>
+                            </div>
+                            <div class="checkbox-row">
+                                <input type="checkbox" id="ay-active">
+                                <label for="ay-active">Set as Active Year</label>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="margin-top: 8px;">Add Academic Year</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Create Subject</h2>
+                        </div>
+                        <form id="subject-form">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="subj-id">Subject ID</label>
+                                    <input type="text" id="subj-id" placeholder="HIST" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="subj-name">Subject Name</label>
+                                    <input type="text" id="subj-name" placeholder="World History" required>
+                                </div>
+                            </div>
+                            <div class="checkbox-row">
+                                <input type="checkbox" id="subj-core" checked>
+                                <label for="subj-core">Core Subject (auto-included in bulk core enrollment)</label>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="margin-top: 8px;">Add Subject</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Create Class Section</h2>
+                    </div>
+                    <form id="class-form">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="class-year-select">Academic Year</label>
+                                <select id="class-year-select" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="class-name-input">Class Name</label>
+                                <input type="text" id="class-name-input" placeholder="Grade 9B" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="class-grade-select">Grade Level</label>
+                                <select id="class-grade-select" required>
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
+                                    <option value="6">6</option>
+                                    <option value="7">7</option>
+                                    <option value="8">8</option>
+                                    <option value="9" selected>9</option>
+                                    <option value="10">10</option>
+                                    <option value="11">11</option>
+                                    <option value="12">12</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="class-homeroom-select">Homeroom Teacher</label>
+                                <select id="class-homeroom-select" required></select>
+                            </div>
+                            <div class="form-group">
+                                <button type="submit" class="btn btn-primary">Create Class</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Academic Years</h2>
+                        </div>
+                        <form id="edit-academic-year-form" style="margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0;">
+                            <input type="hidden" id="edit-ay-id">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="edit-ay-name">Year Name</label>
+                                    <input type="text" id="edit-ay-name" maxlength="50" placeholder="Select a year below" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="edit-ay-start">Date Start</label>
+                                    <input type="date" id="edit-ay-start" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="edit-ay-end">Date End</label>
+                                    <input type="date" id="edit-ay-end" required>
+                                </div>
+                                <div class="form-group">
+                                    <div class="checkbox-row">
+                                        <input type="checkbox" id="edit-ay-active">
+                                        <label for="edit-ay-active">Active Year</label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="inline-controls">
+                                        <button type="submit" class="btn btn-success btn-sm">Save Year</button>
+                                        <button type="button" id="cancel-edit-ay-btn" class="btn btn-secondary btn-sm">Cancel</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <span id="edit-ay-hint" class="muted-text"></span>
+                        </form>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Dates</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="academic-years-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Subjects Catalog</h2>
+                        </div>
+                        <form id="edit-subject-form" style="margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0;">
+                            <input type="hidden" id="edit-subject-id">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="edit-subject-name">Edit Subject Name</label>
+                                    <input type="text" id="edit-subject-name" placeholder="Select a subject below" required>
+                                </div>
+                                <div class="form-group">
+                                    <div class="checkbox-row">
+                                        <input type="checkbox" id="edit-subject-core" checked>
+                                        <label for="edit-subject-core">Core Subject</label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="inline-controls">
+                                        <button type="submit" class="btn btn-success btn-sm">Save Subject</button>
+                                        <button type="button" id="cancel-edit-subject-btn" class="btn btn-secondary btn-sm">Cancel</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <span id="edit-subject-hint" class="muted-text"></span>
+                        </form>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Subject Name</th>
+                                        <th>Type</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="subjects-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">All Classes</h2>
+                    </div>
+                    <form id="edit-class-form" style="margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0;">
+                        <input type="hidden" id="edit-class-id">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="edit-class-year-select">Academic Year</label>
+                                <select id="edit-class-year-select" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-class-name">Class Name</label>
+                                <input type="text" id="edit-class-name" maxlength="50" placeholder="Select a class below" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-class-grade-select">Grade Level</label>
+                                <select id="edit-class-grade-select" required>
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
+                                    <option value="6">6</option>
+                                    <option value="7">7</option>
+                                    <option value="8">8</option>
+                                    <option value="9">9</option>
+                                    <option value="10">10</option>
+                                    <option value="11">11</option>
+                                    <option value="12">12</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-class-homeroom-select">Homeroom Teacher</label>
+                                <select id="edit-class-homeroom-select" required></select>
+                            </div>
+                            <div class="form-group">
+                                <div class="inline-controls">
+                                    <button type="submit" class="btn btn-success btn-sm">Save Class</button>
+                                    <button type="button" id="cancel-edit-class-btn" class="btn btn-secondary btn-sm">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                        <span id="edit-class-hint" class="muted-text"></span>
+                    </form>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Class ID</th>
+                                    <th>Academic Year</th>
+                                    <th>Class Name</th>
+                                    <th>Grade</th>
+                                    <th>Homeroom Teacher</th>
+                                    <th>Active Students</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="classes-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: USERS & GUARDIANS -->
+            <section id="tab-users" class="tab-panel">
+                <div class="two-col-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Create User Account</h2>
+                        </div>
+                        <form id="create-user-form">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="user-role">Role</label>
+                                    <select id="user-role" required>
+                                        <option value="Student">Student</option>
+                                        <option value="Teacher">Teacher</option>
+                                        <option value="Guardian">Guardian</option>
+                                        <option value="Admin">Admin</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="user-first-name">First Name</label>
+                                    <input type="text" id="user-first-name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="user-last-name">Last Name</label>
+                                    <input type="text" id="user-last-name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="user-gender">Gender</label>
+                                    <select id="user-gender" required>
+                                        <option value="F">F</option>
+                                        <option value="M">M</option>
+                                        <option value="NB">NB</option>
+                                        <option value="X">X</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="user-email">Email</label>
+                                    <input type="email" id="user-email" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="user-password">Password (default: password123)</label>
+                                    <input type="password" id="user-password" placeholder="Optional">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="margin-top: 8px;">Create User</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Edit User Profile</h2>
+                        </div>
+                        <form id="edit-user-form">
+                            <input type="hidden" id="edit-user-id">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="edit-user-first">First Name</label>
+                                    <input type="text" id="edit-user-first" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="edit-user-last">Last Name</label>
+                                    <input type="text" id="edit-user-last" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="edit-user-gender">Gender</label>
+                                    <select id="edit-user-gender" required>
+                                        <option value="F">F</option>
+                                        <option value="M">M</option>
+                                        <option value="NB">NB</option>
+                                        <option value="X">X</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="edit-user-email">Email</label>
+                                    <input type="email" id="edit-user-email" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="edit-user-password">New Password (leave blank to keep)</label>
+                                    <input type="password" id="edit-user-password" placeholder="Optional">
+                                </div>
+                            </div>
+                            <div class="inline-controls" style="margin-top: 8px;">
+                                <button type="submit" class="btn btn-success">Save Changes</button>
+                                <button type="button" id="cancel-edit-user-btn" class="btn btn-secondary btn-sm">Cancel</button>
+                                <span id="edit-user-hint" class="muted-text"></span>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">School Directory (Sorted Alphabetically)</h2>
+                        <div class="inline-controls">
+                            <label for="user-role-filter" class="muted-text">Filter:</label>
+                            <select id="user-role-filter" style="width: auto;">
+                                <option value="">All Roles</option>
+                                <option value="Student">Students</option>
+                                <option value="Teacher">Teachers</option>
+                                <option value="Guardian">Guardians</option>
+                                <option value="Admin">Admins</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Role ID</th>
+                                    <th>Name</th>
+                                    <th>Role</th>
+                                    <th>Gender</th>
+                                    <th>Email</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Link Guardian to Student</h2>
+                    </div>
+                    <form id="guardian-link-form" style="margin-bottom: 16px;">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="link-student-select">Student</label>
+                                <select id="link-student-select" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="link-guardian-select">Guardian</label>
+                                <select id="link-guardian-select" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="link-relationship">Relationship Type</label>
+                                <input type="text" id="link-relationship" placeholder="Mother / Father / Aunt" required>
+                            </div>
+                            <div class="form-group">
+                                <div class="checkbox-row">
+                                    <input type="checkbox" id="link-is-primary" checked>
+                                    <label for="link-is-primary">Primary Contact</label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <button type="submit" class="btn btn-primary">Link Guardian</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <form id="edit-guardian-link-form" style="margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0;">
+                        <input type="hidden" id="edit-link-student">
+                        <input type="hidden" id="edit-link-guardian">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="edit-link-relationship">Edit Relationship Type</label>
+                                <input type="text" id="edit-link-relationship" maxlength="50" placeholder="Select a link below" required>
+                            </div>
+                            <div class="form-group">
+                                <div class="checkbox-row">
+                                    <input type="checkbox" id="edit-link-is-primary">
+                                    <label for="edit-link-is-primary">Primary Contact</label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="inline-controls">
+                                    <button type="submit" class="btn btn-success btn-sm">Save Link</button>
+                                    <button type="button" id="cancel-edit-link-btn" class="btn btn-secondary btn-sm">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                        <span id="edit-link-hint" class="muted-text"></span>
+                    </form>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Guardian</th>
+                                    <th>Relationship</th>
+                                    <th>Primary</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="guardian-links-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: CLASS PLACEMENTS, TEACHINGS & SUBJECT ENROLLMENTS -->
+            <section id="tab-enrollments" class="tab-panel">
+                <div class="two-col-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Assign Student to Class</h2>
+                        </div>
+                        <form id="placement-form">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="placement-student-select">Student</label>
+                                    <select id="placement-student-select" required></select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="placement-class-select">Target Class</label>
+                                    <select id="placement-class-select" required></select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="placement-date">Date Assigned</label>
+                                    <input type="date" id="placement-date" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="margin-top: 8px;">Assign Placement</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Assign Teacher to Class &amp; Subject</h2>
+                        </div>
+                        <form id="teaching-form">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="teaching-class-select">Class</label>
+                                    <select id="teaching-class-select" required></select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="teaching-subject-select">Subject</label>
+                                    <select id="teaching-subject-select" required></select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="teaching-teacher-select">Teacher</label>
+                                    <select id="teaching-teacher-select" required></select>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="margin-top: 8px;">Assign Teaching</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Class Placements (Alphabetical)</h2>
+                    </div>
+                    <form id="edit-placement-form" style="margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0;">
+                        <input type="hidden" id="edit-placement-id">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="edit-placement-class-select">Target Class</label>
+                                <select id="edit-placement-class-select" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-placement-status">Status</label>
+                                <select id="edit-placement-status" required>
+                                    <option value="Active">Active</option>
+                                    <option value="Transferred">Transferred</option>
+                                    <option value="Completed">Completed</option>
+                                    <option value="Withdrawn">Withdrawn</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-placement-date">Date Assigned</label>
+                                <input type="date" id="edit-placement-date" required>
+                            </div>
+                            <div class="form-group">
+                                <div class="checkbox-row">
+                                    <input type="checkbox" id="edit-placement-transfer">
+                                    <label for="edit-placement-transfer">Transfer (preserve prior history)</label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="inline-controls">
+                                    <button type="submit" class="btn btn-success btn-sm">Save Placement</button>
+                                    <button type="button" id="cancel-edit-placement-btn" class="btn btn-secondary btn-sm">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                        <span id="edit-placement-hint" class="muted-text"></span>
+                    </form>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Placement ID</th>
+                                    <th>Student</th>
+                                    <th>Academic Year</th>
+                                    <th>Class</th>
+                                    <th>Status</th>
+                                    <th>Date Assigned</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="placements-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Teacher Subject Assignments</h2>
+                    </div>
+                    <form id="edit-teaching-form" style="margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0;">
+                        <input type="hidden" id="edit-teaching-id">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="edit-teaching-class-select">Class</label>
+                                <select id="edit-teaching-class-select" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-teaching-subject-select">Subject</label>
+                                <select id="edit-teaching-subject-select" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-teaching-teacher-select">Teacher</label>
+                                <select id="edit-teaching-teacher-select" required></select>
+                            </div>
+                            <div class="form-group">
+                                <div class="inline-controls">
+                                    <button type="submit" class="btn btn-success btn-sm">Save Assignment</button>
+                                    <button type="button" id="cancel-edit-teaching-btn" class="btn btn-secondary btn-sm">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                        <span id="edit-teaching-hint" class="muted-text"></span>
+                    </form>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Year</th>
+                                    <th>Class</th>
+                                    <th>Subject</th>
+                                    <th>Type</th>
+                                    <th>Assigned Teacher</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teachings-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Student Subject Enrollments (Core Bulk &amp; Electives)</h2>
+                    </div>
+                    <div class="two-col-grid" style="margin-bottom: 16px;">
+                        <form id="bulk-core-form">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="bulk-core-class-select">Bulk Enroll Core Subjects for Class</label>
+                                    <select id="bulk-core-class-select" required></select>
+                                </div>
+                                <div class="form-group">
+                                    <button type="submit" class="btn btn-success">Enroll All Core Subjects</button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <form id="individual-enroll-form">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="enroll-placement-select">Active Student Placement</label>
+                                    <select id="enroll-placement-select" required></select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="enroll-teaching-select">Class Subject (Teaching)</label>
+                                    <select id="enroll-teaching-select" required></select>
+                                </div>
+                                <div class="form-group">
+                                    <button type="submit" class="btn btn-primary">Add Subject</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Class</th>
+                                    <th>Subject</th>
+                                    <th>Type</th>
+                                    <th>Teacher</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-subjects-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: YEAR-END PROMOTION -->
+            <section id="tab-promotion" class="tab-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Year-End Student Promotion</h2>
+                    </div>
+                    <form id="promotion-form">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="promo-source-class">Source Class (Current Year)</label>
+                                <select id="promo-source-class" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="promo-target-class">Target Class (Next Year &amp; Higher Grade)</label>
+                                <select id="promo-target-class" required></select>
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-top: 10px;">
+                            <label>Eligible Active Students in Source Class</label>
+                            <div id="promo-students-container" class="promotion-student-list">
+                                <p class="muted-text">Select a source class to view active students.</p>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-success" style="margin-top: 10px;">Promote Selected Students</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- TAB 6: TUITION & PAYMENTS -->
+            <section id="tab-tuition" class="tab-panel">
+                <div class="two-col-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Issue Tuition Invoice</h2>
+                        </div>
+                        <form id="issue-tuition-form">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="tuition-scope">Billing Scope</label>
+                                    <select id="tuition-scope" required>
+                                        <option value="grade">Entire Grade Level (Active Year)</option>
+                                        <option value="student">Individual Student Placement</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" id="tuition-grade-group">
+                                    <label for="tuition-grade-level">Grade Level</label>
+                                    <select id="tuition-grade-level">
+                                        <option value="1">Grade 1</option>
+                                        <option value="2">Grade 2</option>
+                                        <option value="3">Grade 3</option>
+                                        <option value="4">Grade 4</option>
+                                        <option value="5">Grade 5</option>
+                                        <option value="6">Grade 6</option>
+                                        <option value="7">Grade 7</option>
+                                        <option value="8">Grade 8</option>
+                                        <option value="9" selected>Grade 9</option>
+                                        <option value="10">Grade 10</option>
+                                        <option value="11">Grade 11</option>
+                                        <option value="12">Grade 12</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" id="tuition-placement-group" style="display: none;">
+                                    <label for="tuition-placement-select">Student Placement</label>
+                                    <select id="tuition-placement-select"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="tuition-billing-period">Billing Period</label>
+                                    <input type="text" id="tuition-billing-period" placeholder="2026-2027 Summer Term" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="tuition-amount-due">Amount Due (\$)</label>
+                                    <input type="number" id="tuition-amount-due" step="0.01" min="1" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="tuition-date-due">Due Date</label>
+                                    <input type="date" id="tuition-date-due" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="margin-top: 8px;">Issue Invoices</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Record Tuition Payment</h2>
+                        </div>
+                        <form id="record-payment-form">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="payment-tuition-select">Tuition Invoice</label>
+                                    <select id="payment-tuition-select" required></select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="payment-guardian-select">Paying Guardian</label>
+                                    <select id="payment-guardian-select" required></select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="payment-amount">Amount Paid (\$)</label>
+                                    <input type="number" id="payment-amount" step="0.01" min="0.01" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="payment-method">Payment Method</label>
+                                    <select id="payment-method" required>
+                                        <option value="Bank Transfer">Bank Transfer</option>
+                                        <option value="Credit Card">Credit Card</option>
+                                        <option value="Check">Check</option>
+                                        <option value="Cash">Cash</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="payment-date">Date Paid</label>
+                                    <input type="date" id="payment-date" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-success" style="margin-top: 8px;">Record Payment</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Tuition Invoices</h2>
+                    </div>
+                    <form id="edit-tuition-form" style="margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0;">
+                        <input type="hidden" id="edit-tuition-id">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="edit-tuition-period">Billing Period</label>
+                                <input type="text" id="edit-tuition-period" maxlength="30" placeholder="Select an invoice below" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-tuition-amount">Amount Due (\$)</label>
+                                <input type="number" id="edit-tuition-amount" step="0.01" min="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-tuition-date">Due Date</label>
+                                <input type="date" id="edit-tuition-date" required>
+                            </div>
+                            <div class="form-group">
+                                <div class="inline-controls">
+                                    <button type="submit" class="btn btn-success btn-sm">Save Invoice</button>
+                                    <button type="button" id="cancel-edit-tuition-btn" class="btn btn-secondary btn-sm">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                        <span id="edit-tuition-hint" class="muted-text"></span>
+                    </form>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Student</th>
+                                    <th>Class</th>
+                                    <th>Billing Period</th>
+                                    <th>Amount Due</th>
+                                    <th>Total Paid</th>
+                                    <th>Balance</th>
+                                    <th>Due Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-tuition-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Payment History</h2>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date Paid</th>
+                                    <th>Student</th>
+                                    <th>Billing Period</th>
+                                    <th>Guardian</th>
+                                    <th>Method</th>
+                                    <th>Amount Paid</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-payments-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 7: GRADES & ATTENDANCE MANAGEMENT -->
+            <section id="tab-oversight" class="tab-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Attendance Editor (Any Class)</h2>
+                        <div class="inline-controls">
+                            <label for="admin-att-class-select">Class:</label>
+                            <select id="admin-att-class-select" style="width: auto;"></select>
+                            <label for="admin-att-date-input">Date:</label>
+                            <input type="date" id="admin-att-date-input" style="width: auto;">
+                            <button type="button" id="admin-att-load-btn" class="btn btn-secondary">Load Sheet</button>
+                        </div>
+                    </div>
+                    <div class="attendance-dates-bar">
+                        <div class="inline-controls">
+                            <span class="muted-text">Selected Date Status:</span>
+                            <span id="admin-att-date-status"></span>
+                        </div>
+                        <div class="inline-controls">
+                            <span class="muted-text">Dates with Logged Attendance:</span>
+                            <div id="admin-att-logged-dates" class="date-pills-bar"></div>
+                        </div>
+                    </div>
+                    <form id="admin-attendance-bulk-form">
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Student Number</th>
+                                        <th>Student Name</th>
+                                        <th>Attendance Status</th>
+                                        <th>Overall Attendance %</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-attendance-body"></tbody>
+                            </table>
+                        </div>
+                        <div style="margin-top: 12px;">
+                            <button type="submit" class="btn btn-success">Save Attendance Sheet</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Semester Grades (Finalized &amp; Draft &mdash; Admin Edit / Unlock / Delete)</h2>
+                    </div>
+                    <form id="edit-semester-grade-form" style="margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0;">
+                        <input type="hidden" id="edit-sg-id">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="edit-sg-score">Final Score (%)</label>
+                                <input type="number" id="edit-sg-score" step="0.01" min="0" max="100" placeholder="Select a row below" required>
+                            </div>
+                            <div class="form-group">
+                                <div class="checkbox-row">
+                                    <input type="checkbox" id="edit-sg-finalized">
+                                    <label for="edit-sg-finalized">Finalized (Locked)</label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="checkbox-row">
+                                    <input type="checkbox" id="edit-sg-overridden" checked>
+                                    <label for="edit-sg-overridden">Mark Admin Adjusted</label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="inline-controls">
+                                    <button type="submit" class="btn btn-success btn-sm">Save Semester Grade</button>
+                                    <button type="button" id="cancel-edit-sg-btn" class="btn btn-secondary btn-sm">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                        <span id="edit-sg-hint" class="muted-text"></span>
+                    </form>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Class</th>
+                                    <th>Subject</th>
+                                    <th>Semester</th>
+                                    <th>Final Score</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-semester-grades-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 8: WEEKLY TIMETABLE (PER SEMESTER) -->
+            <section id="tab-timetable" class="tab-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Weekly Timetable View</h2>
+                        <div class="inline-controls">
+                            <label for="admin-tt-semester">Semester:</label>
+                            <select id="admin-tt-semester" style="width: auto;">
+                                <option value="S1">Semester 1 (S1)</option>
+                                <option value="S2">Semester 2 (S2)</option>
+                            </select>
+                            <label for="admin-tt-class-filter">Class:</label>
+                            <select id="admin-tt-class-filter" style="width: auto;">
+                                <option value="">All Classes</option>
+                            </select>
+                            <button type="button" id="admin-tt-copy-btn" class="btn btn-secondary btn-sm">Copy S1 &rarr; S2</button>
+                        </div>
+                    </div>
+                    <div id="admin-timetable-grid" class="timetable-grid"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Manage Timetable Slots</h2>
+                    </div>
+                    <form id="create-timetable-form" style="margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0;">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="tt-teaching-select">Class &amp; Subject</label>
+                                <select id="tt-teaching-select" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="tt-semester">Semester</label>
+                                <select id="tt-semester" required>
+                                    <option value="S1">S1</option>
+                                    <option value="S2">S2</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="tt-day">Day</label>
+                                <select id="tt-day" required>
+                                    <option value="Monday">Monday</option>
+                                    <option value="Tuesday">Tuesday</option>
+                                    <option value="Wednesday">Wednesday</option>
+                                    <option value="Thursday">Thursday</option>
+                                    <option value="Friday">Friday</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="tt-start-time">Start Time</label>
+                                <input type="time" id="tt-start-time" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="tt-end-time">End Time</label>
+                                <input type="time" id="tt-end-time" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="tt-room">Room</label>
+                                <input type="text" id="tt-room" maxlength="30" placeholder="e.g. Room 101">
+                            </div>
+                            <div class="form-group">
+                                <button type="submit" class="btn btn-primary btn-sm">Add Slot</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <form id="edit-timetable-form" style="margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0;">
+                        <input type="hidden" id="edit-tt-id">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="edit-tt-teaching-select">Class &amp; Subject</label>
+                                <select id="edit-tt-teaching-select" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-tt-semester">Semester</label>
+                                <select id="edit-tt-semester" required>
+                                    <option value="S1">S1</option>
+                                    <option value="S2">S2</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-tt-day">Day</label>
+                                <select id="edit-tt-day" required>
+                                    <option value="Monday">Monday</option>
+                                    <option value="Tuesday">Tuesday</option>
+                                    <option value="Wednesday">Wednesday</option>
+                                    <option value="Thursday">Thursday</option>
+                                    <option value="Friday">Friday</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-tt-start-time">Start Time</label>
+                                <input type="time" id="edit-tt-start-time" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-tt-end-time">End Time</label>
+                                <input type="time" id="edit-tt-end-time" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-tt-room">Room</label>
+                                <input type="text" id="edit-tt-room" maxlength="30" placeholder="e.g. Room 101">
+                            </div>
+                            <div class="form-group">
+                                <div class="inline-controls">
+                                    <button type="submit" class="btn btn-success btn-sm">Save Slot</button>
+                                    <button type="button" id="cancel-edit-tt-btn" class="btn btn-secondary btn-sm">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                        <span id="edit-tt-hint" class="muted-text"></span>
+                    </form>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Sem</th>
+                                    <th>Day</th>
+                                    <th>Time</th>
+                                    <th>Class</th>
+                                    <th>Subject</th>
+                                    <th>Teacher</th>
+                                    <th>Room</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-timetable-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+{% endblock %}

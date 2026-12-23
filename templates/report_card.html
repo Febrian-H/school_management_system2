@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% set page_role = "ReportCard" %}
+
+{% block title %}Report Card | School Management System{% endblock %}
+
+{% block body %}
+<main class="report-page">
+    <div class="report-toolbar no-print">
+        <div class="inline-controls">
+            <a href="{{ url_for('dashboard_page') }}" class="btn btn-secondary">Back to Dashboard</a>
+            {% if student %}
+            <a href="{{ url_for('report_card_page', student_number=student.StudentNumber, semester='S1') }}"
+               class="btn {{ 'btn-primary' if semester == 'S1' else 'btn-secondary' }}">Semester 1 (S1)</a>
+            <a href="{{ url_for('report_card_page', student_number=student.StudentNumber, semester='S2') }}"
+               class="btn {{ 'btn-primary' if semester == 'S2' else 'btn-secondary' }}">Semester 2 (S2)</a>
+            {% endif %}
+        </div>
+        {% if student %}
+        <button type="button" id="print-report-btn" class="btn btn-success">Print Report Card</button>
+        {% endif %}
+    </div>
+
+    {% if error_message %}
+    <section class="report-sheet">
+        <h2>Access Notice</h2>
+        <p style="margin-top: 10px;">{{ error_message }}</p>
+    </section>
+    {% else %}
+    <section class="report-sheet">
+        <header class="report-school-header">
+            <h1>School Management System</h1>
+            <p class="muted-text">Official Student Academic Report Card &mdash; Semester {{ semester }}</p>
+        </header>
+
+        <div class="report-meta-grid">
+            <div><strong>Student Name:</strong> {{ student.FirstName }} {{ student.LastName }}</div>
+            <div><strong>Student Number:</strong> {{ student.StudentNumber }}</div>
+            <div><strong>Academic Year:</strong> {{ placement.YearName if placement else 'Not Placed' }}</div>
+            <div><strong>Class &amp; Grade:</strong> {{ placement.ClassName if placement else '-' }} (Grade {{ placement.GradeLevel if placement else '-' }})</div>
+            <div><strong>Homeroom Teacher:</strong> {{ placement.HomeroomTeacherName if placement else '-' }}</div>
+            <div><strong>Generated Date:</strong> {{ generated_date }}</div>
+        </div>
+
+        <h2 style="font-size: 16px; color: #1e3a5f; margin-bottom: 10px;">Subject Performance ({{ semester }})</h2>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Type</th>
+                        <th>Teacher</th>
+                        <th>Configured Weight</th>
+                        <th>Final Score (%)</th>
+                        <th>Letter Grade</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if subjects %}
+                        {% for subj in subjects %}
+                        <tr>
+                            <td><strong>{{ subj.SubjectName }}</strong> ({{ subj.SubjectID }})</td>
+                            <td>{{ 'Core' if subj.IsCore else 'Elective' }}</td>
+                            <td>{{ subj.TeacherName }}</td>
+                            <td>{{ '%.2f'|format(subj.ConfiguredWeight) }}%</td>
+                            <td><strong>{{ '%.2f'|format(subj.FinalScore) }}%</strong></td>
+                            <td><span class="badge badge-blue">{{ subj.LetterGrade }}</span></td>
+                            <td>
+                                {% if subj.IsFinalized %}
+                                    <span class="badge badge-green">Finalized</span>
+                                {% else %}
+                                    <span class="badge badge-amber">In Progress</span>
+                                {% endif %}
+                                {% if subj.OverriddenByAdmin %}
+                                    <span class="badge badge-gray">Admin Adjusted</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="muted-text">No enrolled subjects found for this student.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="report-summary-bar">
+            <div>
+                Overall Semester Average:
+                {% if overall_average is not none %}
+                    {{ '%.2f'|format(overall_average) }}% (Grade {{ overall_letter }})
+                {% else %}
+                    N/A
+                {% endif %}
+            </div>
+            <div>
+                Attendance Rate: {{ attendance_summary.attendance_pct }}%
+                (Present: {{ attendance_summary.present_count }},
+                Late: {{ attendance_summary.late_count }},
+                Excused: {{ attendance_summary.excused_count }},
+                Absent: {{ attendance_summary.absent_count }})
+            </div>
+        </div>
+    </section>
+    {% endif %}
+</main>
+{% endblock %}
